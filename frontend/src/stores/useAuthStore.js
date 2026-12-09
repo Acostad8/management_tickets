@@ -31,3 +31,14 @@ export const useAuthStore = create(
     { name: 'tickets-auth' }
   )
 );
+
+// Varias pestañas comparten la sesión en localStorage. Cuando otra pestaña renueva
+// el token (o cierra sesión), recargamos el estado aquí; si no, esta pestaña usaría
+// un refresh token ya invalidado y cerraría la sesión de todas.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'tickets-auth') {
+      useAuthStore.persist.rehydrate();
+    }
+  });
+}

@@ -78,20 +78,23 @@ public class RolService {
         rolRepository.delete(r);
     }
 
+    /** Permisos que realmente exigen los endpoints (@PreAuthorize). Mantener sincronizado con los controllers. */
     public List<String> getCatalogoPermisos() {
         return List.of(
-                "usuarios.crear", "usuarios.leer", "usuarios.actualizar", "usuarios.eliminar",
+                "usuarios.crear", "usuarios.leer", "usuarios.actualizar",
                 "roles.crear", "roles.leer", "roles.actualizar", "roles.eliminar",
-                "clientes.crear", "clientes.leer", "clientes.actualizar", "clientes.eliminar",
-                "empleados.crear", "empleados.leer", "empleados.actualizar", "empleados.eliminar",
+                "clientes.crear", "clientes.leer", "clientes.actualizar",
+                "empleados.crear", "empleados.leer", "empleados.actualizar",
                 "tickets.crear", "tickets.leer", "tickets.leer_propios",
                 "tickets.actualizar", "tickets.actualizar_estado",
                 "tickets.asignar", "tickets.responder", "tickets.responder_propios",
                 "tickets.eliminar",
                 "base_conocimiento.crear", "base_conocimiento.leer",
                 "base_conocimiento.actualizar", "base_conocimiento.eliminar",
-                "membresias.gestionar", "pagos.gestionar", "pagos.leer",
-                "capacitaciones.gestionar", "capacitaciones.leer", "capacitaciones.inscribirse",
+                "membresias.crear", "membresias.leer", "membresias.actualizar",
+                "pagos.crear", "pagos.leer", "pagos.actualizar", "pagos.eliminar",
+                "capacitaciones.crear", "capacitaciones.leer", "capacitaciones.actualizar",
+                "asistencias.leer", "asistencias.registrar", "asistencias.eliminar",
                 "reportes.leer"
         );
     }

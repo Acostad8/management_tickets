@@ -99,12 +99,17 @@ public class PagoService {
         log.info("Pago registrado id={} cliente={} valor={}", saved.getId(), req.clienteId(), req.valor());
 
         if (membresia != null) {
-            membresia.setPagoAlDia(true);
-            if (membresia.getEstado() == EstadoMembresia.suspendida || membresia.getEstado() == EstadoMembresia.vencida) {
+            membresia.setPagoAlDia(estaPagadaCompleta(membresia));
+            boolean vigente = membresia.getFechaVencimiento() == null
+                    || !membresia.getFechaVencimiento().isBefore(LocalDate.now(java.time.ZoneId.of("America/Bogota")));
+            // Solo se reactiva si la vigencia no ha terminado; si ya venció hay que renovar
+            // las fechas de la membresía (si no, el job de vencimiento la volvería a vencer).
+            if (vigente && (membresia.getEstado() == EstadoMembresia.suspendida
+                    || membresia.getEstado() == EstadoMembresia.vencida)) {
                 membresia.setEstado(EstadoMembresia.activa);
+                log.info("Membresía {} reactivada por pago {}", membresia.getId(), saved.getId());
             }
             membresiaRepository.save(membresia);
-            log.info("Membresía {} reactivada por pago {}", membresia.getId(), saved.getId());
         }
 
         return PagoResponse.from(saved, cliente.getRazonSocial(),
@@ -184,6 +189,12 @@ public class PagoService {
         p.setReferencia(req.referencia());
         p.setObservaciones(req.observaciones());
         Pago saved = pagoRepository.save(p);
+        if (saved.getMembresiaId() != null) {
+            membresiaRepository.findById(saved.getMembresiaId()).ifPresent(m -> {
+                m.setPagoAlDia(estaPagadaCompleta(m));
+                membresiaRepository.save(m);
+            });
+        }
         String razon = clienteRepository.findById(saved.getClienteId()).map(Cliente::getRazonSocial).orElse(null);
         String plan = saved.getMembresiaId() != null
                 ? membresiaRepository.findById(saved.getMembresiaId()).map(Membresia::getPlan).orElse(null)
@@ -204,10 +215,13 @@ public class PagoService {
 
         if (saved.getMembresiaId() != null) {
             Membresia m = membresiaRepository.findById(saved.getMembresiaId()).orElse(null);
-            if (m != null && Boolean.TRUE.equals(m.getPagoAlDia())) {
-                m.setPagoAlDia(false);
-                membresiaRepository.save(m);
-                log.info("Membresía {} marcada como pagoAlDia=false por anulación de pago", m.getId());
+            if (m != null) {
+                boolean alDia = estaPagadaCompleta(m);
+                if (!Boolean.valueOf(alDia).equals(m.getPagoAlDia())) {
+                    m.setPagoAlDia(alDia);
+                    membresiaRepository.save(m);
+                    log.info("Membresía {} pagoAlDia={} tras anulación de pago", m.getId(), alDia);
+                }
             }
         }
         return getById(saved.getId());
@@ -245,6 +259,12 @@ public class PagoService {
             throw new BusinessException("La suma de pagos registrados ($" + yaPagado + ") más el nuevo pago ($" + valor
                     + ") excede el precio de la membresía ($" + precio + "). Saldo pendiente: $" + saldo);
         }
+    }
+
+    /** Una membresía está al día cuando los pagos registrados cubren su precio. */
+    private boolean estaPagadaCompleta(Membresia m) {
+        if (m.getPrecio() == null) return true;
+        return sumaPagosActivos(m.getId(), null).compareTo(m.getPrecio()) >= 0;
     }
 
     private java.math.BigDecimal sumaPagosActivos(String membresiaId, String pagoIdExcluir) {

@@ -12,6 +12,10 @@ de:
     mongodb:
       embedded:
         version: 7.0.5
+        # Replica set de un nodo: las transacciones multi-documento (HU25 pagos) lo requieren
+        storage:
+          repl-set-name: rs0
+          oplog-size: 50
 
 app:
   jwt:

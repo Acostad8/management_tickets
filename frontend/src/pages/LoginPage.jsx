@@ -78,7 +78,7 @@ export function LoginPage() {
               <label htmlFor="password" className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 Contraseña
               </label>
-              <Link to="/login" className="text-[11px] text-zinc-500 transition hover:text-zinc-300">
+              <Link to="/recuperar-contrasena" className="text-[11px] text-zinc-500 transition hover:text-zinc-300">
                 ¿Olvidaste?
               </Link>
             </div>
@@ -135,7 +135,7 @@ export function LoginPage() {
   );
 }
 
-function GridBackdrop() {
+export function GridBackdrop() {
   return (
     <div
       className="pointer-events-none fixed inset-0 opacity-[0.14]"
