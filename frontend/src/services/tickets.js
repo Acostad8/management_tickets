@@ -30,7 +30,10 @@ export const TIPOS = ['incidente', 'sugerencia'];
 
 export const DETALLES_SCHEMA = {
   ventas_online: [
-    { name: 'idPasarela',  label: 'ID Pasarela de pago' },
+    {
+      name: 'idPasarela', label: 'ID Pasarela de pago', type: 'select',
+      options: ['PayU', 'Wompi', 'ePayco', 'Mercado Pago', 'PSE', 'Bold', 'Stripe', 'PayPal', 'Otra'],
+    },
     { name: 'urlError',    label: 'URL del error' },
     { name: 'navegador',   label: 'Navegador' },
     { name: 'logApi',      label: 'Log de API', type: 'textarea' },
