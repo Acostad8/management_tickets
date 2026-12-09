@@ -122,7 +122,7 @@ public class DashboardService {
     private Double promedioHorasResolucion(Instant desde, Instant hasta) {
         var ops = new java.util.ArrayList<org.springframework.data.mongodb.core.aggregation.AggregationOperation>();
 
-        Criteria base = Criteria.where("estado").is("resuelto").and("fechaCierre").ne(null);
+        Criteria base = Criteria.where("estado").in("resuelto", "cerrado").and("fechaCierre").ne(null);
         if (desde != null || hasta != null) {
             Criteria rango = Criteria.where("fechaCreacion");
             if (desde != null) rango = rango.gte(desde);

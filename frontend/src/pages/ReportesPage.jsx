@@ -193,7 +193,6 @@ export function ReportesPage() {
             <thead className="bg-zinc-900/40 text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
               <tr>
                 <th className="px-4 py-3 text-left">#</th>
-                <th className="px-4 py-3 text-left">Código</th>
                 <th className="px-4 py-3 text-left">Nombre</th>
                 <th className="px-4 py-3 text-left">Área</th>
                 <th className="px-4 py-3 text-right">Asignados</th>
@@ -204,7 +203,7 @@ export function ReportesPage() {
             </thead>
             <tbody className="divide-y divide-zinc-900">
               {porEmpleado.length === 0 && (
-                <tr><td colSpan={8} className="px-4 py-8 text-center text-zinc-500">Sin asignaciones registradas.</td></tr>
+                <tr><td colSpan={7} className="px-4 py-8 text-center text-zinc-500">Sin asignaciones registradas.</td></tr>
               )}
               {porEmpleado.map((e, i) => {
                 const totalAsig = Number(e.totalAsignados || 0);
@@ -214,7 +213,6 @@ export function ReportesPage() {
                 return (
                   <tr key={e.codigoEmpleado || i} className="hover:bg-zinc-900/40">
                     <td className="px-4 py-3 font-mono text-[11px] text-zinc-500">{String(i + 1).padStart(2, '0')}</td>
-                    <td className="px-4 py-3 font-mono text-[11.5px] text-brand-300">{e.codigoEmpleado || '—'}</td>
                     <td className="px-4 py-3 text-zinc-100">{`${e.nombre || ''} ${e.apellido || ''}`.trim() || <span className="text-zinc-600">—</span>}</td>
                     <td className="px-4 py-3 capitalize text-zinc-300">{e.area || '—'}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums text-zinc-100">{totalAsig}</td>
