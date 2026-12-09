@@ -46,6 +46,13 @@ public class IndexInitializer {
     private void ensurePasswordResetTokenIndexes() {
         IndexOperations ops = mongoTemplate.indexOps(PasswordResetToken.class);
         try {
+            // Índice único heredado de un esquema anterior: el documento no tiene campo
+            // tokenHash, así que todos quedan en null y desde el segundo token falla con E11000.
+            boolean obsoleto = ops.getIndexInfo().stream().anyMatch(i -> "tokenHash_1".equals(i.getName()));
+            if (obsoleto) {
+                ops.dropIndex("tokenHash_1");
+                log.info("Índice obsoleto tokenHash_1 eliminado de password_reset_tokens");
+            }
             ops.ensureIndex(new Index().on("token", Sort.Direction.ASC).unique());
             ops.ensureIndex(new Index().on("usuarioId", Sort.Direction.ASC));
             ops.ensureIndex(new Index()

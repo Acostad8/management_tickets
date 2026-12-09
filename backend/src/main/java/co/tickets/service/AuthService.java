@@ -158,7 +158,19 @@ public class AuthService {
         });
     }
 
+    /**
+     * Nunca lanza error al cliente: la respuesta es la misma exista o no el correo,
+     * para no revelar qué cuentas existen. Los fallos quedan en el log.
+     */
     public void forgotPassword(String email) {
+        try {
+            generarYEnviarToken(email);
+        } catch (Exception ex) {
+            log.error("Error procesando recuperación de contraseña para {}: {}", email, ex.getMessage(), ex);
+        }
+    }
+
+    private void generarYEnviarToken(String email) {
         usuarioRepository.findByEmail(email).ifPresent(usuario -> {
             String token = UUID.randomUUID().toString();
             Instant now = Instant.now();

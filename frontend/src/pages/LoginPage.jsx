@@ -151,12 +151,6 @@ export function LoginPage() {
                     <AlertCircle size={10} /> Mayús
                   </span>
                 )}
-                <Link
-                  to="/forgot-password"
-                  className="rounded text-[11px] text-zinc-500 transition hover:text-zinc-300 focus:outline-none focus-visible:text-zinc-200 focus-visible:ring-1 focus-visible:ring-brand-500/60"
-                >
-                  ¿Olvidaste?
-                </Link>
               </div>
             </div>
             <div className="relative">
