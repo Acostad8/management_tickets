@@ -13,7 +13,7 @@ const sections = [
     label: 'Operación',
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, perm: null },
-      { to: '/tickets',   label: 'Tickets',   icon: Ticket,          perm: 'tickets.leer' },
+      { to: '/tickets',   label: 'Tickets',   icon: Ticket,          perm: ['tickets.leer', 'tickets.leer_propios'] },
     ],
   },
   {
@@ -85,7 +85,7 @@ export function Sidebar({ open, onClose }) {
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           {sections.map((section) => {
-            const visibleItems = section.items.filter((i) => !i.perm || hasPermission(i.perm));
+            const visibleItems = section.items.filter((i) => !i.perm || [].concat(i.perm).some((p) => hasPermission(p)));
             if (visibleItems.length === 0) return null;
             return (
               <div key={section.label} className="mb-6 last:mb-0">

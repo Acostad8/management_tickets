@@ -4,7 +4,7 @@ import {
   ArrowLeft, Send, Lock, History, MessageSquare, Loader2, Clock,
   Package, Tag, User, Calendar, CheckCircle2, Hash, AlertTriangle,
 } from 'lucide-react';
-import { ticketsService, ESTADOS, ESTADO_COLORS, PRIORIDAD_COLORS } from '../../services/tickets';
+import { ticketsService, TRANSICIONES, ESTADO_COLORS, PRIORIDAD_COLORS } from '../../services/tickets';
 import { Badge } from '../../components/ui/Badge';
 import { useAuthStore } from '../../stores/useAuthStore';
 
@@ -223,7 +223,7 @@ export function TicketDetailPage() {
               ))}
             </ul>
 
-            {hasPermission('tickets.responder') && t.estado !== 'cerrado' && (
+            {(hasPermission('tickets.responder') || hasPermission('tickets.responder_propios')) && t.estado !== 'cerrado' && (
               <form onSubmit={sendReply} className="space-y-3 border-t border-zinc-900 bg-zinc-900/30 p-5">
                 <textarea
                   placeholder="Escribir respuesta..."
@@ -234,6 +234,7 @@ export function TicketDetailPage() {
                   className="w-full rounded-md border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-[13px] text-zinc-100 placeholder:text-zinc-600 focus:border-brand-500 focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-brand-500/50"
                 />
                 <div className="flex items-center justify-between gap-3">
+                  {hasPermission('tickets.responder') ? (
                   <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] text-zinc-400">
                     <input
                       type="checkbox"
@@ -243,6 +244,7 @@ export function TicketDetailPage() {
                     />
                     <Lock size={11} /> Nota interna (no visible al cliente)
                   </label>
+                  ) : <span />}
                   <button type="submit" disabled={sending || !reply.trim()} className="btn-primary disabled:opacity-50">
                     {sending ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
                     {sending ? 'Enviando…' : 'Enviar'}
@@ -281,7 +283,7 @@ export function TicketDetailPage() {
             </dl>
           </section>
 
-          {hasPermission('tickets.actualizar_estado') && t.estado !== 'cerrado' && (
+          {hasPermission('tickets.actualizar_estado') && (TRANSICIONES[t.estado] || []).length > 0 && (
             <section className="border border-zinc-900 bg-zinc-950 p-5">
               <h2 className="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
                 Cambiar estado
@@ -293,7 +295,7 @@ export function TicketDetailPage() {
                   className="h-9 w-full rounded-md border border-zinc-800 bg-zinc-900/50 px-2 text-[13px] text-zinc-100 focus:border-brand-500 focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-brand-500/50"
                 >
                   <option value="">— Elegir nuevo estado —</option>
-                  {ESTADOS.filter((s) => s !== t.estado).map((s) => (
+                  {(TRANSICIONES[t.estado] || []).map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>

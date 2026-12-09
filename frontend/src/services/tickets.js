@@ -16,6 +16,15 @@ export const ticketsService = {
 
 export const MODULOS = ['ventas_online', 'inventarios', 'compras', 'produccion', 'ventas_sitio'];
 export const ESTADOS = ['nuevo', 'en_proceso', 'en_espera', 'resuelto', 'cerrado'];
+
+// Espejo de EstadoTicket.TRANSITIONS en el backend: solo se ofrecen cambios válidos.
+export const TRANSICIONES = {
+  nuevo: ['en_proceso', 'en_espera', 'resuelto', 'cerrado'],
+  en_proceso: ['en_espera', 'resuelto', 'cerrado'],
+  en_espera: ['en_proceso', 'resuelto', 'cerrado'],
+  resuelto: ['cerrado', 'en_proceso'],
+  cerrado: ['en_proceso'],
+};
 export const PRIORIDADES = ['baja', 'media', 'alta', 'critica'];
 export const TIPOS = ['incidente', 'sugerencia'];
 

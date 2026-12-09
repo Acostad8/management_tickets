@@ -36,9 +36,10 @@ api.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      const usedRefreshToken = auth.refreshToken;
       try {
         if (!refreshing) {
-          refreshing = axios.post(`${API_BASE}/auth/refresh`, { refreshToken: auth.refreshToken })
+          refreshing = axios.post(`${API_BASE}/auth/refresh`, { refreshToken: usedRefreshToken })
             .then((r) => r.data)
             .finally(() => { refreshing = null; });
         }
@@ -47,7 +48,15 @@ api.interceptors.response.use(
         original.headers.Authorization = `Bearer ${data.accessToken}`;
         return api(original);
       } catch (refreshErr) {
-        auth.logout();
+        // Otra pestaña pudo haber renovado la sesión justo antes: si en localStorage
+        // ya hay un token distinto, se usa ese en vez de cerrar la sesión.
+        await useAuthStore.persist.rehydrate();
+        const latest = useAuthStore.getState();
+        if (latest.accessToken && latest.refreshToken && latest.refreshToken !== usedRefreshToken) {
+          original.headers.Authorization = `Bearer ${latest.accessToken}`;
+          return api(original);
+        }
+        latest.logout();
         return Promise.reject(refreshErr);
       }
     }

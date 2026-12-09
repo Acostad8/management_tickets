@@ -13,6 +13,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -87,8 +90,20 @@ public class UsuarioService {
         u.setNombre(req.nombre());
         u.setApellido(req.apellido());
         u.setTelefono(req.telefono());
-        u.setClienteId(req.clienteId());
+        // Solo quien administra usuarios puede cambiar la empresa asociada: un usuario
+        // editando su propio perfil no puede moverse a otro cliente y ver sus tickets.
+        if (actorPuedeAdministrarUsuarios()) {
+            u.setClienteId(req.clienteId());
+        }
         return UsuarioResponse.from(usuarioRepository.save(u));
+    }
+
+    private boolean actorPuedeAdministrarUsuarios() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        return auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(a -> "*".equals(a) || "usuarios.actualizar".equals(a));
     }
 
     public UsuarioResponse assignRoles(String id, AssignRolesRequest req) {

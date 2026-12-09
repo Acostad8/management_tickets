@@ -45,6 +45,25 @@ public class GlobalExceptionHandler {
                 ApiErrorResponse.of(403, "Forbidden", "No tiene permisos para esta operación", req.getRequestURI()));
     }
 
+    @ExceptionHandler({IllegalArgumentException.class,
+            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.http.converter.HttpMessageNotReadableException.class})
+    public ResponseEntity<ApiErrorResponse> handleBadRequest(Exception ex, HttpServletRequest req) {
+        return ResponseEntity.badRequest().body(
+                ApiErrorResponse.of(400, "Bad Request", "Parámetros o cuerpo de la petición inválidos", req.getRequestURI()));
+    }
+
+    @ExceptionHandler({org.springframework.web.servlet.resource.NoResourceFoundException.class,
+            org.springframework.web.HttpRequestMethodNotSupportedException.class,
+            org.springframework.web.HttpMediaTypeNotSupportedException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class})
+    public ResponseEntity<ApiErrorResponse> handleSpringWeb(Exception ex, HttpServletRequest req) {
+        HttpStatus status = HttpStatus.valueOf(
+                ((org.springframework.web.ErrorResponse) ex).getStatusCode().value());
+        return ResponseEntity.status(status).body(
+                ApiErrorResponse.of(status.value(), status.getReasonPhrase(), ex.getMessage(), req.getRequestURI()));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleGeneric(Exception ex, HttpServletRequest req) {
         log.error("Unhandled exception", ex);

@@ -14,6 +14,7 @@ import co.tickets.repository.AsistenciaRepository;
 import co.tickets.repository.CapacitacionRepository;
 import co.tickets.repository.ClienteRepository;
 import co.tickets.security.CustomUserDetails;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,14 @@ public class AsistenciaService {
         }
         if (cap.getEstado() == EstadoCapacitacion.finalizada) {
             throw new BusinessException("La capacitación ya finalizó");
+        }
+
+        CustomUserDetails actor = currentUser();
+        if (actor != null && restringidoASuCliente(actor)) {
+            String propio = actor.getUsuario().getClienteId();
+            if (propio == null || !propio.equals(req.clienteId())) {
+                throw new AccessDeniedException("Solo puede registrar asistentes de su propia empresa");
+            }
         }
 
         Cliente cliente = clienteRepository.findById(req.clienteId())
@@ -91,6 +100,12 @@ public class AsistenciaService {
             throw new NotFoundException("Capacitacion", capacitacionId);
         }
         List<Asistencia> rows = asistenciaRepository.findByCapacitacionIdOrderByFechaRegistroAsc(capacitacionId);
+        CustomUserDetails actor = currentUser();
+        if (actor != null && restringidoASuCliente(actor)) {
+            // Un cliente solo ve a sus propios participantes (nombres, documentos y correos son datos personales).
+            String propio = actor.getUsuario().getClienteId();
+            rows = rows.stream().filter(a -> propio != null && propio.equals(a.getClienteId())).toList();
+        }
         Map<String, String> clientes = loadClienteNames(rows);
         return rows.stream().map(a -> AsistenciaResponse.from(a, clientes.get(a.getClienteId()))).toList();
     }
@@ -99,6 +114,20 @@ public class AsistenciaService {
         Asistencia a = asistenciaRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Asistencia", id));
         asistenciaRepository.delete(a);
+    }
+
+    private CustomUserDetails currentUser() {
+        try {
+            Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            if (principal instanceof CustomUserDetails cud) return cud;
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    /** Usuarios sin permiso de gestión de asistencias (p. ej. rol CLIENTE) solo operan sobre su propia empresa. */
+    private boolean restringidoASuCliente(CustomUserDetails actor) {
+        List<String> permisos = actor.getPermisos();
+        return !(permisos.contains("*") || permisos.contains("asistencias.leer"));
     }
 
     private String currentUserId() {
