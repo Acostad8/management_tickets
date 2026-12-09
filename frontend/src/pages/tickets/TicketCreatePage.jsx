@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Save } from 'lucide-react';
 import {
   ticketsService, MODULOS, TIPOS, PRIORIDADES, DETALLES_SCHEMA,
 } from '../../services/tickets';
+import { clientesService } from '../../services/clientes';
 import { Field } from '../../components/ui/Field';
 import { useAuthStore } from '../../stores/useAuthStore';
 
@@ -22,9 +23,17 @@ export function TicketCreatePage() {
   const [detalles, setDetalles] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [clientes, setClientes] = useState(null); // null = no se pudo cargar la lista
 
   const schema = useMemo(() => DETALLES_SCHEMA[form.modulo] || [], [form.modulo]);
   const isCliente = !!user?.clienteId;
+
+  useEffect(() => {
+    if (isCliente) return;
+    clientesService.list({ estado: 'activo', size: 200, sort: 'razonSocial,asc' })
+      .then((d) => setClientes(d?.content || []))
+      .catch(() => setClientes(null));
+  }, [isCliente]);
 
   const changeField = (name, value) => setForm((f) => ({ ...f, [name]: value }));
   const changeDetalle = (name, value) => setDetalles((d) => ({ ...d, [name]: value }));
@@ -70,8 +79,17 @@ export function TicketCreatePage() {
             </select>
           </Field>
           {!isCliente && (
-            <Field label="ID Cliente" hint="ObjectId del cliente afectado">
-              <input className="input" value={form.clienteId} onChange={(e) => changeField('clienteId', e.target.value)} />
+            <Field label="Cliente" hint="Empresa afectada">
+              {clientes ? (
+                <select className="input" required value={form.clienteId} onChange={(e) => changeField('clienteId', e.target.value)}>
+                  <option value="">Selecciona un cliente…</option>
+                  {clientes.map((c) => (
+                    <option key={c.id} value={c.id}>{c.razonSocial} — NIT {c.nit}</option>
+                  ))}
+                </select>
+              ) : (
+                <input className="input" placeholder="ID del cliente" value={form.clienteId} onChange={(e) => changeField('clienteId', e.target.value)} />
+              )}
             </Field>
           )}
         </div>
@@ -93,7 +111,13 @@ export function TicketCreatePage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {schema.map((f) => (
               <Field key={f.name} label={f.label}>
-                {f.type === 'textarea' ? (
+                {f.type === 'select' ? (
+                  <select className="input" value={detalles[f.name] || ''}
+                          onChange={(e) => changeDetalle(f.name, e.target.value)}>
+                    <option value="">Selecciona…</option>
+                    {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                  </select>
+                ) : f.type === 'textarea' ? (
                   <textarea className="input min-h-[80px]" value={detalles[f.name] || ''}
                             onChange={(e) => changeDetalle(f.name, e.target.value)} />
                 ) : (
