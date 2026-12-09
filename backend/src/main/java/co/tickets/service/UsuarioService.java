@@ -44,6 +44,7 @@ public class UsuarioService {
             throw new ConflictException("Ya existe un usuario con email: " + req.email());
         }
         validateRolesExist(req.roles());
+        validateClienteExists(req.clienteId());
 
         Usuario u = Usuario.builder()
                 .email(req.email())
@@ -93,9 +94,19 @@ public class UsuarioService {
         // Solo quien administra usuarios puede cambiar la empresa asociada: un usuario
         // editando su propio perfil no puede moverse a otro cliente y ver sus tickets.
         if (actorPuedeAdministrarUsuarios()) {
+            validateClienteExists(req.clienteId());
             u.setClienteId(req.clienteId());
         }
         return UsuarioResponse.from(usuarioRepository.save(u));
+    }
+
+    /** clienteId debe ser el id de un cliente existente (no su NIT ni otro texto). */
+    private void validateClienteExists(String clienteId) {
+        if (clienteId == null || clienteId.isBlank()) return;
+        if (!org.bson.types.ObjectId.isValid(clienteId)
+                || !mongoTemplate.exists(Query.query(Criteria.where("_id").is(new org.bson.types.ObjectId(clienteId))), "clientes")) {
+            throw new BusinessException("El cliente asociado no existe: " + clienteId);
+        }
     }
 
     private boolean actorPuedeAdministrarUsuarios() {
