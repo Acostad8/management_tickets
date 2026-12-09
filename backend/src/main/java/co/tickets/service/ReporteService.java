@@ -124,7 +124,7 @@ public class ReporteService {
         List<AggregationOperation> ops = new ArrayList<>();
 
         ops.add(Aggregation.match(
-                Criteria.where("estado").is("resuelto").and("fechaCierre").ne(null)));
+                Criteria.where("estado").in("resuelto", "cerrado").and("fechaCierre").ne(null)));
 
         AggregationExpression horasResolucion = ArithmeticOperators.Divide.valueOf(
                 ArithmeticOperators.Subtract.valueOf("fechaCierre").subtract("fechaCreacion"))

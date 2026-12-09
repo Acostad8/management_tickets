@@ -203,7 +203,7 @@ export function MembresiasListPage() {
                         <div className="font-mono text-[11.5px] text-zinc-300">
                           {m.fechaInicio || '—'} <span className="text-zinc-600">→</span> {m.fechaVencimiento || '—'}
                         </div>
-                        {dias != null && (
+                        {dias != null && m.estado !== 'cancelada' && (
                           <div className={`mt-0.5 text-[11px] ${dias < 0 ? 'text-red-300' : alerta ? 'text-amber-300' : 'text-zinc-500'}`}>
                             {dias < 0 ? `vencida hace ${-dias} día(s)` : `${dias} día(s) restantes`}
                           </div>
