@@ -19,6 +19,9 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+//recibe las peticiones HTTP relacionadas con los pagos y delega la lógica de negocio al servicio correspondiente.
+//recibe las peticiones del frontal y las redirige al servicio de pagos para su procesamiento. 
+// Además, se encarga de la autorización de las operaciones mediante anotaciones de seguridad.
 @RestController
 @RequestMapping("/api/v1/pagos")
 public class PagoController {

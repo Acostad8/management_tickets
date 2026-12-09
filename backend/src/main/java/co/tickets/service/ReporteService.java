@@ -27,8 +27,8 @@ public class ReporteService {
     public ReporteService(MongoTemplate mongoTemplate) {
         this.mongoTemplate = mongoTemplate;
     }
-
-    public List<TicketsPorCliente> ticketsPorCliente(int limit) {
+    
+public List<TicketsPorCliente> ticketsPorCliente(int limit) {
         List<AggregationOperation> ops = new ArrayList<>();
 
         //AGRUPA CLIENTES POR CLIENTE ID Y CUENTA TICKETS, TICKETS ABIERTOS Y TICKETS RESUELTOS 
